@@ -1,0 +1,7 @@
+# Fichiers de travail, à ne pas publier
+sauvegarde-formulaire.md
+captures/
+captures-*/
+
+# Fichiers système macOS
+.DS_Store

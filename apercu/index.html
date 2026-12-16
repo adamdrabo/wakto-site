@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wakto · Aperçu interactif</title>
+  <!-- CSS compilé avec Tailwind CSS 4.3.5 (aucun script Tailwind dans le navigateur) -->
+  <link rel="stylesheet" href="./app.css" />
+  <meta name="robots" content="noindex" />
+  
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { scrollbar-width: none; }
+    .sheet { transition: transform .25s ease, opacity .25s ease; }
+    .sheet[data-open="false"] { transform: translateY(100%); opacity: 0; pointer-events: none; }
+    .scrim { transition: opacity .2s ease; }
+    .scrim[data-open="false"] { opacity: 0; pointer-events: none; }
+    /* Zone tactile invisible de 44 px autour des petites commandes ; le dessin ne change pas */
+    .hit { position: relative; }
+    .hit::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+  </style>
+</head>
+<body class="h-dvh overflow-hidden bg-w-bg font-sans text-w-text antialiased">
+<main class="h-dvh w-full">
+
+  <!-- Écran de l'app : le cadre du téléphone est dessiné par la page d'attente -->
+  <div class="relative h-full w-full">
+    <div id="screen" class="relative flex h-full w-full flex-col overflow-hidden bg-w-bg">
+
+      <div class="absolute left-1/2 top-2 z-40 h-6 w-28 -translate-x-1/2 rounded-full bg-black"></div>
+
+      <!-- Barre d'état -->
+      <div class="flex items-center justify-between px-8 pb-1 pt-3 text-xs font-medium">
+        <span id="status-time">15:12</span>
+        <span class="flex items-center gap-1 text-w-muted" aria-hidden="true">
+          <svg width="16" height="10" viewBox="0 0 16 10" fill="currentColor"><rect x="0" y="6" width="3" height="4" rx="1"/><rect x="4.5" y="4" width="3" height="6" rx="1"/><rect x="9" y="2" width="3" height="8" rx="1"/><rect x="13" y="0" width="3" height="10" rx="1"/></svg>
+          <svg width="22" height="10" viewBox="0 0 22 10" fill="none" stroke="currentColor"><rect x="0.5" y="0.5" width="18" height="9" rx="2"/><rect x="2" y="2" width="12" height="6" rx="1" fill="currentColor" stroke="none"/><rect x="19.5" y="3" width="2" height="4" rx="1" fill="currentColor" stroke="none"/></svg>
+        </span>
+      </div>
+
+      <!-- En-tête -->
+      <header class="px-6 pb-3 pt-5">
+        <div class="flex items-center justify-between">
+          <p class="text-xs text-w-muted" id="today-label">Aujourd'hui</p>
+          <button id="open-settings" class="hit -mr-2 rounded-full p-2 text-w-muted hover:text-w-text" aria-label="Réglages">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" vector-effect="non-scaling-stroke"/><path vector-effect="non-scaling-stroke" d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          </button>
+        </div>
+        <h1 class="mt-0.5 text-2xl font-semibold tracking-tight">Wakto</h1>
+      </header>
+
+      <!-- Rappel discret de la prochaine prière -->
+      <div id="next-prayer-wrap" class="px-6 pb-3">
+        <div id="next-prayer" class="inline-flex items-center gap-2 rounded-full border border-w-border bg-w-surface px-3 py-1.5 text-xs text-w-muted">
+          <span id="next-prayer-dot" class="h-1.5 w-1.5 rounded-full bg-w-muted"></span>
+          <span id="next-prayer-text">Asr dans 15 min</span>
+        </div>
+      </div>
+
+      <!-- Premier lancement : tant que la ville n'est pas indiquée, aucune heure n'est affichée (jamais d'heure approximative).
+           La permission de localisation n'est demandée que si la personne touche « Utiliser ma position ». -->
+      <div id="city-banner" class="px-6 pb-3">
+        <div class="rounded-xl border border-dashed border-w-border px-3 py-2 text-xs text-w-muted">
+          <p>Indique ta ville pour afficher les heures de prière.</p>
+          <div class="mt-1.5 flex gap-4">
+            <button id="city-banner-locate" class="hit text-w-accent">Utiliser ma position</button>
+            <button id="city-banner-btn" class="hit text-w-accent">Choisir une ville</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blocs de prière -->
+      <div id="blocks" class="no-scrollbar flex-1 space-y-3 overflow-y-auto px-4 pb-4"></div>
+
+      <!-- Compteur discret, en pied d'écran : une information, pas un score -->
+      <p class="pb-1 pt-1 text-center text-[11px] text-w-muted"><span id="done-count">0</span> / <span id="total-count">0</span> faites</p>
+
+      <div class="flex justify-center pb-2 pt-1"><div class="h-1 w-32 rounded-full bg-w-text/20"></div></div>
+
+      <!-- Voile -->
+      <div id="scrim" data-open="false" class="scrim absolute inset-0 z-20 bg-w-scrim"></div>
+
+      <!-- Modale : ajout / édition rapide -->
+      <form id="task-sheet" data-open="false" class="sheet absolute inset-x-0 bottom-0 z-30 rounded-t-3xl border-t border-w-border bg-w-surface px-6 pb-8 pt-3" autocomplete="off">
+        <div class="mx-auto mb-4 h-1 w-10 rounded-full bg-w-border"></div>
+        <h2 id="task-sheet-title" class="mb-4 text-base font-semibold">Nouvelle tâche</h2>
+
+        <label class="block text-xs text-w-muted" for="f-title">Titre</label>
+        <input id="f-title" required maxlength="60" class="mt-1 w-full rounded-xl border border-w-border bg-w-bg px-3 py-2.5 text-sm outline-none focus:border-w-accent" placeholder="Ex. Appeler maman" />
+
+        <p class="mt-4 text-xs text-w-muted">Bloc de prière</p>
+        <div id="f-blocks" class="mt-1.5 flex flex-wrap gap-1.5"></div>
+
+        <label class="mt-4 block text-xs text-w-muted" for="f-time">Heure <span class="text-w-muted">(optionnelle)</span></label>
+        <div class="mt-1 flex items-center gap-2">
+          <input id="f-time" type="time" class="rounded-xl border border-w-border bg-w-bg px-3 py-2 text-sm tabular-nums outline-none focus:border-w-accent" />
+          <button type="button" id="f-time-clear" class="text-xs text-w-muted hover:text-w-text">Retirer</button>
+        </div>
+
+        <p class="mt-4 text-xs text-w-muted">Répéter</p>
+        <div id="f-repeat" class="mt-1.5 flex flex-wrap gap-1.5"></div>
+        <div id="f-days" class="mt-2 hidden gap-1"></div>
+
+        <!-- Suppression d'une tâche répétée : cette fois ou toute la série -->
+        <div id="f-delete-confirm" class="mt-5 hidden items-center gap-2 rounded-xl bg-w-bg px-3 py-2 text-xs text-w-muted">
+          <span class="mr-auto">Supprimer :</span>
+          <button type="button" id="f-del-once" class="rounded-full border border-w-border px-3 py-1 hover:text-w-text">Cette fois</button>
+          <button type="button" id="f-del-all" class="rounded-full border border-w-border px-3 py-1 hover:text-w-text">Toute la série</button>
+        </div>
+
+        <div class="mt-6 flex items-center gap-2">
+          <button type="button" id="f-delete" class="mr-auto hidden text-sm text-w-muted hover:text-w-text">Supprimer</button>
+          <button type="button" id="f-cancel" class="ml-auto rounded-full px-4 py-2 text-sm text-w-muted hover:text-w-text">Annuler</button>
+          <button type="submit" class="rounded-full bg-w-accent px-5 py-2 text-sm font-medium text-w-bg">Enregistrer</button>
+        </div>
+      </form>
+
+      <!-- Réglages essentiels -->
+      <div id="settings-sheet" data-open="false" class="sheet absolute inset-x-0 bottom-0 z-30 rounded-t-3xl border-t border-w-border bg-w-surface px-6 pb-8 pt-3">
+        <div class="mx-auto mb-4 h-1 w-10 rounded-full bg-w-border"></div>
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="text-base font-semibold">Réglages</h2>
+          <button id="close-settings" class="text-sm text-w-accent">OK</button>
+        </div>
+
+        <label class="block text-xs text-w-muted" for="s-city">Ville (heures de prière)</label>
+        <input id="s-city" value="Toronto" placeholder="Ex. Toronto" class="mt-1 w-full rounded-xl border border-w-border bg-w-bg px-3 py-2.5 text-sm outline-none focus:border-w-accent" />
+        <button id="s-locate" class="hit mt-1.5 text-xs text-w-accent">Utiliser ma position</button>
+        <p class="mt-1 text-[11px] text-w-muted">Aperçu : les heures affichées sont des exemples, pas un calcul réel.</p>
+
+        <label class="mt-5 block text-xs text-w-muted" for="s-method">Méthode de calcul</label>
+        <div class="relative mt-1">
+        <select id="s-method" class="w-full appearance-none rounded-xl border border-w-border bg-w-bg py-2.5 pl-3 pr-9 text-sm text-w-text outline-none focus:border-w-accent">
+          <option value="isna" selected>ISNA (Amérique du Nord)</option>
+          <option value="mwl">Ligue islamique mondiale</option>
+          <option value="egypt">Autorité égyptienne</option>
+          <option value="karachi">Université de Karachi</option>
+          <option value="makkah">Umm al-Qura (La Mecque)</option>
+        </select>
+        <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-w-muted" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
+        </div>
+        <p class="mt-1 text-[11px] text-w-muted">Choisie selon ta région. Modifiable.</p>
+
+        <p class="mt-5 text-xs text-w-muted">Heure d'Asr</p>
+        <div id="s-asr" class="mt-1.5 grid grid-cols-2 gap-1.5"></div>
+
+        <p class="mt-5 text-xs text-w-muted">Rappel avant la prière suivante</p>
+        <div id="s-reminder" class="mt-1.5 grid grid-cols-4 gap-1.5"></div>
+
+        <p class="mt-5 text-xs text-w-muted">Apparence</p>
+        <div id="s-theme" class="mt-1.5 grid grid-cols-3 gap-1.5"></div>
+
+        <p class="mt-6 text-[11px] text-w-muted">Tes tâches restent sur ce téléphone. Aucun compte requis.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Heure réelle du visiteur ; heures de prière d'exemple -->
+  <input id="sim-time" type="hidden" value="15:12" />
+  <input type="checkbox" id="real-time" checked hidden />
+</main>
+
+<script>
+  // ---------- Données d'exemple ----------
+  const prayers = [
+    { name: "Fajr", time: "06:12" }, { name: "Dhuhr", time: "12:48" }, { name: "Asr", time: "15:27" },
+    { name: "Maghrib", time: "17:58" }, { name: "Isha", time: "19:22" },
+  ];
+  let nextId = 1;
+  const t = (block, label, extra = {}) => ({ id: nextId++, block, label, done: false, at: "", repeat: "none", days: [], carried: false, ...extra });
+  let tasks = [
+    t(0, "Lire 10 minutes", { done: true, repeat: "daily" }),
+    t(0, "Préparer le petit-déjeuner", { done: true }),
+    t(1, "Répondre aux e-mails importants", { done: true }),
+    t(1, "Rendez-vous médical", { done: true, at: "14:30" }),
+    t(2, "Appeler maman"),
+    t(2, "Courses pour le dîner"),
+    t(2, "Marche de 20 minutes"),
+    t(3, "Dîner en famille"),
+    t(3, "Réserver le garage", { carried: true }),
+    t(4, "Préparer les affaires de demain"),
+    t(4, "Coucher avant 23:00"),
+  ];
+  const settings = { reminder: 15, theme: "auto", city: "Toronto", asr: "standard", method: "isna" };
+  const DAYS = ["L", "M", "M", "J", "V", "S", "D"];
+
+  // ---------- Outils ----------
+  const $ = (id) => document.getElementById(id);
+  const toMin = (s) => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+  const pad = (n) => String(n).padStart(2, "0");
+  const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function nowMinutes() {
+    if ($("real-time").checked) { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+    return toMin($("sim-time").value || "15:12");
+  }
+  function currentIndex(now) {
+    if (now < toMin(prayers[0].time)) return prayers.length - 1; // avant Fajr : Isha de la veille
+    let idx = 0; prayers.forEach((p, i) => { if (toMin(p.time) <= now) idx = i; }); return idx;
+  }
+  function formatDelay(m) {
+    if (m < 60) return `${m} min`;
+    const h = Math.floor(m / 60), r = m % 60; return r ? `${h} h ${pad(r)}` : `${h} h`;
+  }
+
+  // ---------- Écran principal ----------
+  function render() {
+    const now = nowMinutes(), cur = currentIndex(now), nxt = (cur + 1) % prayers.length;
+    let delay = toMin(prayers[nxt].time) - now; if (delay <= 0) delay += 1440;
+    $("status-time").textContent = `${pad(Math.floor(now / 60))}:${pad(now % 60)}`;
+
+    // Sans ville : pas d'heure, pas de pastille, pas de bloc « en cours ».
+    const hasCity = !!settings.city.trim();
+    $("next-prayer-wrap").classList.toggle("hidden", !hasCity);
+    const soon = settings.reminder > 0 && delay <= settings.reminder;
+    $("next-prayer").className = "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition-colors " +
+      (soon ? "border-w-accent/40 bg-w-accent-soft text-w-accent" : "border-w-border bg-w-surface text-w-muted");
+    $("next-prayer-dot").className = "h-1.5 w-1.5 rounded-full " + (soon ? "bg-w-accent" : "bg-w-muted");
+    $("next-prayer-text").textContent = `${prayers[nxt].name} dans ${formatDelay(delay)}`;
+
+    const box = $("blocks"); box.innerHTML = "";
+    prayers.forEach((p, pi) => {
+      const isCur = hasCity && pi === cur;
+      const list = tasks.filter((x) => x.block === pi)
+        .sort((a, b) => (a.at && b.at ? a.at.localeCompare(b.at) : a.at ? -1 : b.at ? 1 : a.id - b.id));
+      const sec = document.createElement("section");
+      sec.className = "rounded-2xl border bg-w-surface px-4 pb-1.5 pt-3 transition-colors " + (isCur ? "border-w-accent/50" : "border-w-border");
+      sec.innerHTML = `
+        <div class="mb-1 flex items-baseline justify-between">
+          <h2 class="text-sm font-semibold ${isCur ? "text-w-accent" : ""}">${p.name}${isCur ? '<span class="ml-2 text-[11px] font-normal text-w-muted">en cours</span>' : ""}</h2>
+          ${hasCity ? `<span class="text-xs tabular-nums text-w-muted">${p.time}</span>` : ""}
+        </div>
+        <ul class="divide-y divide-w-border">${list.map(taskRow).join("")}</ul>
+        <button data-add="${pi}" class="mt-0.5 flex w-full items-center gap-3 py-2 text-left text-xs text-w-muted hover:text-w-text">
+          <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg></span> Ajouter
+        </button>`;
+      box.appendChild(sec);
+    });
+    $("city-banner").classList.toggle("hidden", hasCity);
+    $("done-count").textContent = tasks.filter((x) => x.done).length;
+    $("total-count").textContent = tasks.length;
+  }
+
+  function taskRow(x) {
+    const check = x.done
+      ? '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 6.5l2.2 2.2L9.5 3.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>' : "";
+    // Tâche cochée : titre barré et atténué ; l'heure n'est pas barrée, juste plus pâle, pour rester lisible.
+    const time = x.at ? `<span class="shrink-0 text-xs tabular-nums ${x.done ? "text-w-faint" : "text-w-muted"}">· ${x.at}</span>` : "";
+    return `<li class="flex items-center gap-3 py-2">
+      <button data-toggle="${x.id}" role="checkbox" aria-checked="${x.done}" aria-label="${esc(x.label)}"
+        class="hit flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${x.done ? "border-w-accent bg-w-accent text-w-bg" : "border-w-border hover:border-w-accent"}">${check}</button>
+      <button data-edit="${x.id}" class="flex min-w-0 flex-1 items-baseline gap-1.5 text-left text-sm">
+        <span class="truncate transition-colors ${x.done ? "text-w-muted line-through decoration-w-faint" : ""}">${esc(x.label)}</span>${time}${meta(x)}
+      </button>
+    </li>`;
+  }
+
+  // Indications discrètes : tâche répétée (icône), tâche reportée de la veille (« d'hier »)
+  function meta(x) {
+    let m = "";
+    if (x.repeat !== "none") m += `<span class="shrink-0 self-center text-w-faint" title="${x.repeat === "daily" ? "Chaque jour" : "Jours choisis"}" aria-label="Tâche répétée"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g vector-effect="non-scaling-stroke"><path vector-effect="non-scaling-stroke" d="M17 2l4 4-4 4"/><path vector-effect="non-scaling-stroke" d="M3 11v-1a4 4 0 0 1 4-4h14"/><path vector-effect="non-scaling-stroke" d="M7 22l-4-4 4-4"/><path vector-effect="non-scaling-stroke" d="M21 13v1a4 4 0 0 1-4 4H3"/></g></svg></span>`;
+    if (x.carried && !x.done) m += `<span class="shrink-0 text-[11px] text-w-muted">d'hier</span>`;
+    return m;
+  }
+
+  $("blocks").addEventListener("click", (e) => {
+    const tg = e.target.closest("[data-toggle]"), ed = e.target.closest("[data-edit]"), ad = e.target.closest("[data-add]");
+    if (tg) { const x = tasks.find((k) => k.id == tg.dataset.toggle); x.done = !x.done; render(); }
+    else if (ed) openTask(tasks.find((k) => k.id == ed.dataset.edit));
+    else if (ad) openTask(null, Number(ad.dataset.add));
+  });
+
+  // ---------- Feuilles (modale tâche, réglages) ----------
+  let editing = null, chosenBlock = 0, chosenRepeat = "none", chosenDays = [];
+  const setOpen = (el, v) => { el.dataset.open = String(v); $("scrim").dataset.open = String(v); };
+  function closeAll() { setOpen($("task-sheet"), false); setOpen($("settings-sheet"), false); }
+
+  function chip(active) {
+    return `class="hit rounded-full border px-3 py-1.5 text-xs transition-colors ${active ? "border-w-accent bg-w-accent-soft text-w-accent" : "border-w-border text-w-muted hover:text-w-text"}"`;
+  }
+  function renderBlockChips() {
+    $("f-blocks").innerHTML = prayers.map((p, i) => `<button type="button" data-b="${i}" ${chip(i === chosenBlock)}>${p.name}</button>`).join("");
+  }
+  function renderRepeat() {
+    const opts = [["none", "Jamais"], ["daily", "Chaque jour"], ["days", "Jours choisis"]];
+    $("f-repeat").innerHTML = opts.map(([v, l]) => `<button type="button" data-rep="${v}" ${chip(chosenRepeat === v)}>${l}</button>`).join("");
+    const show = chosenRepeat === "days";
+    $("f-days").classList.toggle("hidden", !show); $("f-days").classList.toggle("flex", show);
+    $("f-days").innerHTML = DAYS.map((d, i) => `<button type="button" data-day="${i}" class="hit h-8 w-8 rounded-full border text-xs transition-colors ${chosenDays.includes(i) ? "border-w-accent bg-w-accent-soft text-w-accent" : "border-w-border text-w-muted"}">${d}</button>`).join("");
+  }
+  $("f-repeat").addEventListener("click", (e) => { const b = e.target.closest("[data-rep]"); if (b) { chosenRepeat = b.dataset.rep; renderRepeat(); } });
+  $("f-days").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-day]"); if (!b) return; const i = Number(b.dataset.day);
+    chosenDays = chosenDays.includes(i) ? chosenDays.filter((d) => d !== i) : [...chosenDays, i]; renderRepeat();
+  });
+  $("f-blocks").addEventListener("click", (e) => { const b = e.target.closest("[data-b]"); if (b) { chosenBlock = Number(b.dataset.b); renderBlockChips(); } });
+
+  function openTask(task, block = 0) {
+    editing = task;
+    chosenBlock = task ? task.block : block;
+    $("task-sheet-title").textContent = task ? "Modifier la tâche" : "Nouvelle tâche";
+    $("f-title").value = task ? task.label : "";
+    $("f-time").value = task ? task.at : "";
+    $("f-delete").classList.toggle("hidden", !task);
+    chosenRepeat = task ? task.repeat : "none"; chosenDays = task ? [...task.days] : [];
+    $("f-delete-confirm").classList.add("hidden"); $("f-delete-confirm").classList.remove("flex");
+    renderBlockChips(); renderRepeat();
+    setOpen($("task-sheet"), true);
+    setTimeout(() => $("f-title").focus({ preventScroll: true }), 260);
+  }
+  $("task-sheet").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const label = $("f-title").value.trim(); if (!label) return;
+    const days = chosenRepeat === "days" ? chosenDays : [];
+    const repeat = chosenRepeat === "days" && !days.length ? "none" : chosenRepeat;
+    const data = { label, block: chosenBlock, at: $("f-time").value, repeat, days };
+    if (editing) Object.assign(editing, data); else tasks.push(t(data.block, data.label, data));
+    closeAll(); render();
+  });
+  $("f-time-clear").onclick = () => { $("f-time").value = ""; };
+  $("f-cancel").onclick = closeAll;
+  const removeEditing = () => { tasks = tasks.filter((k) => k !== editing); closeAll(); render(); };
+  // Tâche répétée : on demande « cette fois » ou « toute la série ». Dans l'aperçu (un seul jour), les deux la retirent d'aujourd'hui.
+  $("f-delete").onclick = () => {
+    if (editing && editing.repeat !== "none") { $("f-delete-confirm").classList.remove("hidden"); $("f-delete-confirm").classList.add("flex"); }
+    else removeEditing();
+  };
+  $("f-del-once").onclick = removeEditing;
+  $("f-del-all").onclick = removeEditing;
+  $("scrim").onclick = closeAll;
+
+  function renderSettings() {
+    const rem = [[0, "Aucun"], [10, "10 min"], [15, "15 min"], [30, "30 min"]];
+    $("s-reminder").innerHTML = rem.map(([v, l]) => `<button data-r="${v}" ${chip(settings.reminder === v)}>${l}</button>`).join("");
+    const asr = [["standard", "Majoritaire"], ["hanafi", "Hanafite"]];
+    $("s-asr").innerHTML = asr.map(([v, l]) => `<button data-a="${v}" ${chip(settings.asr === v)}>${l}</button>`).join("");
+    const th = [["auto", "Auto"], ["light", "Clair"], ["dark", "Sombre"]];
+    $("s-theme").innerHTML = th.map(([v, l]) => `<button data-t="${v}" ${chip(settings.theme === v)}>${l}</button>`).join("");
+  }
+  $("s-reminder").addEventListener("click", (e) => { const b = e.target.closest("[data-r]"); if (b) { settings.reminder = Number(b.dataset.r); renderSettings(); render(); } });
+  // Aperçu : la méthode et l'avis pour Asr sont mémorisés, mais les heures restent des exemples.
+  $("s-asr").addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (b) { settings.asr = b.dataset.a; renderSettings(); } });
+  $("s-method").addEventListener("change", () => { settings.method = $("s-method").value; });
+  $("s-theme").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-t]"); if (!b) return;
+    settings.theme = b.dataset.t;
+    if (settings.theme === "auto") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.dataset.theme = settings.theme;
+    renderSettings();
+  });
+  const openSettings = () => { renderSettings(); setOpen($("settings-sheet"), true); };
+  $("open-settings").onclick = openSettings;
+  $("city-banner-btn").onclick = () => { openSettings(); setTimeout(() => $("s-city").focus({ preventScroll: true }), 260); };
+  $("s-city").addEventListener("input", () => { settings.city = $("s-city").value; render(); });
+  // Aperçu : la position est simulée. Dans l'app, ce bouton déclenche la demande de permission du téléphone.
+  const useLocation = () => { settings.city = "Toronto"; $("s-city").value = "Toronto"; render(); };
+  $("city-banner-locate").onclick = useLocation;
+  $("s-locate").onclick = useLocation;
+  $("close-settings").onclick = closeAll;
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+
+  // ---------- Démarrage ----------
+  $("today-label").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  $("real-time").addEventListener("change", render);
+  $("sim-time").addEventListener("input", render);
+  setInterval(render, 30000);
+  render();
+</script>
+</body>
+</html>
