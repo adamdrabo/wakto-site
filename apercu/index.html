@@ -2,7 +2,10 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-title" content="Wakto" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
   <title>Wakto · Aperçu interactif</title>
   <!-- CSS compilé avec Tailwind CSS 4.3.5 (aucun script Tailwind dans le navigateur) -->
   <link rel="stylesheet" href="./app.css" />
@@ -16,21 +19,28 @@
     .scrim { transition: opacity .2s ease; }
     .scrim[data-open="false"] { opacity: 0; pointer-events: none; }
     /* Zone tactile invisible de 44 px autour des petites commandes ; le dessin ne change pas */
+    /* Mode téléphone (?telephone=1 ou écran d'accueil) : le vrai téléphone affiche déjà l'heure, l'encoche et la barre du bas */
+    .device .fake-chrome { display: none !important; }
+    .device #screen { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+    .device #task-sheet, .device #settings-sheet { padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
     .hit { position: relative; }
     .hit::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
   </style>
 </head>
 <body class="h-dvh overflow-hidden bg-w-bg font-sans text-w-text antialiased">
+<script>
+  if (new URLSearchParams(location.search).get("telephone") === "1" || matchMedia("(display-mode: standalone)").matches || navigator.standalone) document.documentElement.classList.add("device");
+</script>
 <main class="h-dvh w-full">
 
   <!-- Écran de l'app : le cadre du téléphone est dessiné par la page d'attente -->
   <div class="relative h-full w-full">
     <div id="screen" class="relative flex h-full w-full flex-col overflow-hidden bg-w-bg">
 
-      <div class="absolute left-1/2 top-2 z-40 h-6 w-28 -translate-x-1/2 rounded-full bg-black"></div>
+      <div class="fake-chrome absolute left-1/2 top-2 z-40 h-6 w-28 -translate-x-1/2 rounded-full bg-black"></div>
 
       <!-- Barre d'état -->
-      <div class="flex items-center justify-between px-8 pb-1 pt-3 text-xs font-medium">
+      <div class="fake-chrome flex items-center justify-between px-8 pb-1 pt-3 text-xs font-medium">
         <span id="status-time">15:12</span>
         <span class="flex items-center gap-1 text-w-muted" aria-hidden="true">
           <svg width="16" height="10" viewBox="0 0 16 10" fill="currentColor"><rect x="0" y="6" width="3" height="4" rx="1"/><rect x="4.5" y="4" width="3" height="6" rx="1"/><rect x="9" y="2" width="3" height="8" rx="1"/><rect x="13" y="0" width="3" height="10" rx="1"/></svg>
@@ -75,7 +85,7 @@
       <!-- Compteur discret, en pied d'écran : une information, pas un score -->
       <p class="pb-1 pt-1 text-center text-[11px] text-w-muted"><span id="done-count">0</span> / <span id="total-count">0</span> <span data-i18n="done">faites</span></p>
 
-      <div class="flex justify-center pb-2 pt-1"><div class="h-1 w-32 rounded-full bg-w-text/20"></div></div>
+      <div class="fake-chrome flex justify-center pb-2 pt-1"><div class="h-1 w-32 rounded-full bg-w-text/20"></div></div>
 
       <!-- Voile -->
       <div id="scrim" data-open="false" class="scrim absolute inset-0 z-20 bg-w-scrim"></div>
