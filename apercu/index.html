@@ -42,7 +42,7 @@
       <header class="px-6 pb-3 pt-5">
         <div class="flex items-center justify-between">
           <p class="text-xs text-w-muted" id="today-label">Aujourd'hui</p>
-          <button id="open-settings" class="hit -mr-2 rounded-full p-2 text-w-muted hover:text-w-text" aria-label="Réglages">
+          <button id="open-settings" class="hit -mr-2 rounded-full p-2 text-w-muted hover:text-w-text" aria-label="Réglages" data-i18n-aria="settings">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" vector-effect="non-scaling-stroke"/><path vector-effect="non-scaling-stroke" d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
           </button>
         </div>
@@ -61,10 +61,10 @@
            La permission de localisation n'est demandée que si la personne touche « Utiliser ma position ». -->
       <div id="city-banner" class="px-6 pb-3">
         <div class="rounded-xl border border-dashed border-w-border px-3 py-2 text-xs text-w-muted">
-          <p>Indique ta ville pour afficher les heures de prière.</p>
+          <p data-i18n="cityBanner">Indique ta ville pour afficher les heures de prière.</p>
           <div class="mt-1.5 flex gap-4">
-            <button id="city-banner-locate" class="hit text-w-accent">Utiliser ma position</button>
-            <button id="city-banner-btn" class="hit text-w-accent">Choisir une ville</button>
+            <button id="city-banner-locate" class="hit text-w-accent" data-i18n="useLocation">Utiliser ma position</button>
+            <button id="city-banner-btn" class="hit text-w-accent" data-i18n="chooseCity">Choisir une ville</button>
           </div>
         </div>
       </div>
@@ -73,7 +73,7 @@
       <div id="blocks" class="no-scrollbar flex-1 space-y-3 overflow-y-auto px-4 pb-4"></div>
 
       <!-- Compteur discret, en pied d'écran : une information, pas un score -->
-      <p class="pb-1 pt-1 text-center text-[11px] text-w-muted"><span id="done-count">0</span> / <span id="total-count">0</span> faites</p>
+      <p class="pb-1 pt-1 text-center text-[11px] text-w-muted"><span id="done-count">0</span> / <span id="total-count">0</span> <span data-i18n="done">faites</span></p>
 
       <div class="flex justify-center pb-2 pt-1"><div class="h-1 w-32 rounded-full bg-w-text/20"></div></div>
 
@@ -85,33 +85,33 @@
         <div class="mx-auto mb-4 h-1 w-10 rounded-full bg-w-border"></div>
         <h2 id="task-sheet-title" class="mb-4 text-base font-semibold">Nouvelle tâche</h2>
 
-        <label class="block text-xs text-w-muted" for="f-title">Titre</label>
-        <input id="f-title" required maxlength="60" class="mt-1 w-full rounded-xl border border-w-border bg-w-bg px-3 py-2.5 text-sm outline-none focus:border-w-accent" placeholder="Ex. Appeler maman" />
+        <label class="block text-xs text-w-muted" for="f-title" data-i18n="title">Titre</label>
+        <input id="f-title" required maxlength="60" class="mt-1 w-full rounded-xl border border-w-border bg-w-bg px-3 py-2.5 text-sm outline-none focus:border-w-accent" placeholder="Ex. Appeler maman" data-i18n-ph="titlePh" />
 
-        <p class="mt-4 text-xs text-w-muted">Bloc de prière</p>
+        <p class="mt-4 text-xs text-w-muted" data-i18n="block">Bloc de prière</p>
         <div id="f-blocks" class="mt-1.5 flex flex-wrap gap-1.5"></div>
 
-        <label class="mt-4 block text-xs text-w-muted" for="f-time">Heure <span class="text-w-muted">(optionnelle)</span></label>
+        <label class="mt-4 block text-xs text-w-muted" for="f-time"><span data-i18n="time">Heure</span> <span class="text-w-muted" data-i18n="optional">(optionnelle)</span></label>
         <div class="mt-1 flex items-center gap-2">
           <input id="f-time" type="time" class="rounded-xl border border-w-border bg-w-bg px-3 py-2 text-sm tabular-nums outline-none focus:border-w-accent" />
-          <button type="button" id="f-time-clear" class="text-xs text-w-muted hover:text-w-text">Retirer</button>
+          <button type="button" id="f-time-clear" class="text-xs text-w-muted hover:text-w-text" data-i18n="clear">Retirer</button>
         </div>
 
-        <p class="mt-4 text-xs text-w-muted">Répéter</p>
+        <p class="mt-4 text-xs text-w-muted" data-i18n="repeat">Répéter</p>
         <div id="f-repeat" class="mt-1.5 flex flex-wrap gap-1.5"></div>
         <div id="f-days" class="mt-2 hidden gap-1"></div>
 
         <!-- Suppression d'une tâche répétée : cette fois ou toute la série -->
         <div id="f-delete-confirm" class="mt-5 hidden items-center gap-2 rounded-xl bg-w-bg px-3 py-2 text-xs text-w-muted">
-          <span class="mr-auto">Supprimer :</span>
-          <button type="button" id="f-del-once" class="rounded-full border border-w-border px-3 py-1 hover:text-w-text">Cette fois</button>
-          <button type="button" id="f-del-all" class="rounded-full border border-w-border px-3 py-1 hover:text-w-text">Toute la série</button>
+          <span class="mr-auto" data-i18n="deleteQ">Supprimer :</span>
+          <button type="button" id="f-del-once" class="rounded-full border border-w-border px-3 py-1 hover:text-w-text" data-i18n="thisTime">Cette fois</button>
+          <button type="button" id="f-del-all" class="rounded-full border border-w-border px-3 py-1 hover:text-w-text" data-i18n="allSeries">Toute la série</button>
         </div>
 
         <div class="mt-6 flex items-center gap-2">
-          <button type="button" id="f-delete" class="mr-auto hidden text-sm text-w-muted hover:text-w-text">Supprimer</button>
-          <button type="button" id="f-cancel" class="ml-auto rounded-full px-4 py-2 text-sm text-w-muted hover:text-w-text">Annuler</button>
-          <button type="submit" class="rounded-full bg-w-accent px-5 py-2 text-sm font-medium text-w-bg">Enregistrer</button>
+          <button type="button" id="f-delete" class="mr-auto hidden text-sm text-w-muted hover:text-w-text" data-i18n="delete">Supprimer</button>
+          <button type="button" id="f-cancel" class="ml-auto rounded-full px-4 py-2 text-sm text-w-muted hover:text-w-text" data-i18n="cancel">Annuler</button>
+          <button type="submit" class="rounded-full bg-w-accent px-5 py-2 text-sm font-medium text-w-bg" data-i18n="save">Enregistrer</button>
         </div>
       </form>
 
@@ -119,38 +119,38 @@
       <div id="settings-sheet" data-open="false" class="sheet absolute inset-x-0 bottom-0 z-30 rounded-t-3xl border-t border-w-border bg-w-surface px-6 pb-8 pt-3">
         <div class="mx-auto mb-4 h-1 w-10 rounded-full bg-w-border"></div>
         <div class="mb-4 flex items-center justify-between">
-          <h2 class="text-base font-semibold">Réglages</h2>
+          <h2 class="text-base font-semibold" data-i18n="settings">Réglages</h2>
           <button id="close-settings" class="text-sm text-w-accent">OK</button>
         </div>
 
-        <label class="block text-xs text-w-muted" for="s-city">Ville (heures de prière)</label>
+        <label class="block text-xs text-w-muted" for="s-city" data-i18n="city">Ville (heures de prière)</label>
         <input id="s-city" value="Toronto" placeholder="Ex. Toronto" class="mt-1 w-full rounded-xl border border-w-border bg-w-bg px-3 py-2.5 text-sm outline-none focus:border-w-accent" />
-        <button id="s-locate" class="hit mt-1.5 text-xs text-w-accent">Utiliser ma position</button>
-        <p class="mt-1 text-[11px] text-w-muted">Aperçu : les heures affichées sont des exemples, pas un calcul réel.</p>
+        <button id="s-locate" class="hit mt-1.5 text-xs text-w-accent" data-i18n="useLocation">Utiliser ma position</button>
+        <p class="mt-1 text-[11px] text-w-muted" data-i18n="exampleTimes">Aperçu : les heures affichées sont des exemples, pas un calcul réel.</p>
 
-        <label class="mt-5 block text-xs text-w-muted" for="s-method">Méthode de calcul</label>
+        <label class="mt-5 block text-xs text-w-muted" for="s-method" data-i18n="method">Méthode de calcul</label>
         <div class="relative mt-1">
         <select id="s-method" class="w-full appearance-none rounded-xl border border-w-border bg-w-bg py-2.5 pl-3 pr-9 text-sm text-w-text outline-none focus:border-w-accent">
-          <option value="isna" selected>ISNA (Amérique du Nord)</option>
-          <option value="mwl">Ligue islamique mondiale</option>
-          <option value="egypt">Autorité égyptienne</option>
-          <option value="karachi">Université de Karachi</option>
-          <option value="makkah">Umm al-Qura (La Mecque)</option>
+          <option value="isna" selected data-i18n="mIsna">ISNA (Amérique du Nord)</option>
+          <option value="mwl" data-i18n="mMwl">Ligue islamique mondiale</option>
+          <option value="egypt" data-i18n="mEgypt">Autorité égyptienne</option>
+          <option value="karachi" data-i18n="mKarachi">Université de Karachi</option>
+          <option value="makkah" data-i18n="mMakkah">Umm al-Qura (La Mecque)</option>
         </select>
         <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-w-muted" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
         </div>
-        <p class="mt-1 text-[11px] text-w-muted">Choisie selon ta région. Modifiable.</p>
+        <p class="mt-1 text-[11px] text-w-muted" data-i18n="methodNote">Choisie selon ta région. Modifiable.</p>
 
-        <p class="mt-5 text-xs text-w-muted">Heure d'Asr</p>
+        <p class="mt-5 text-xs text-w-muted" data-i18n="asr">Heure d'Asr</p>
         <div id="s-asr" class="mt-1.5 grid grid-cols-2 gap-1.5"></div>
 
-        <p class="mt-5 text-xs text-w-muted">Rappel avant la prière suivante</p>
+        <p class="mt-5 text-xs text-w-muted" data-i18n="reminder">Rappel avant la prière suivante</p>
         <div id="s-reminder" class="mt-1.5 grid grid-cols-4 gap-1.5"></div>
 
-        <p class="mt-5 text-xs text-w-muted">Apparence</p>
+        <p class="mt-5 text-xs text-w-muted" data-i18n="theme">Apparence</p>
         <div id="s-theme" class="mt-1.5 grid grid-cols-3 gap-1.5"></div>
 
-        <p class="mt-6 text-[11px] text-w-muted">Tes tâches restent sur ce téléphone. Aucun compte requis.</p>
+        <p class="mt-6 text-[11px] text-w-muted" data-i18n="privacy">Tes tâches restent sur ce téléphone. Aucun compte requis.</p>
       </div>
     </div>
   </div>
@@ -161,6 +161,40 @@
 </main>
 
 <script>
+  // ---------- Langue : français par défaut, anglais avec ?lang=en ----------
+  const LANG = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr";
+  const I18N = {
+    fr: {
+      in: "dans", now: "en cours", add: "Ajouter", newTask: "Nouvelle tâche", editTask: "Modifier la tâche",
+      daily: "Chaque jour", days: "Jours choisis", never: "Jamais", repeated: "Tâche répétée", yesterday: "d'hier",
+      none: "Aucun", standard: "Majoritaire", hanafi: "Hanafite", auto: "Auto", light: "Clair", dark: "Sombre",
+      weekdays: ["L", "M", "M", "J", "V", "S", "D"], locale: "fr-FR",
+      tasks: ["Lire 10 minutes", "Préparer le petit-déjeuner", "Répondre aux e-mails importants", "Rendez-vous médical", "Appeler maman", "Courses pour le dîner", "Marche de 20 minutes", "Dîner en famille", "Réserver le garage", "Préparer les affaires de demain", "Coucher avant 23:00"],
+    },
+    en: {
+      in: "in", now: "now", add: "Add", newTask: "New task", editTask: "Edit task",
+      daily: "Every day", days: "Chosen days", never: "Never", repeated: "Repeated task", yesterday: "yesterday",
+      none: "None", standard: "Standard", hanafi: "Hanafi", auto: "Auto", light: "Light", dark: "Dark",
+      weekdays: ["M", "T", "W", "T", "F", "S", "S"], locale: "en-US",
+      tasks: ["Read for 10 minutes", "Make breakfast", "Reply to important emails", "Doctor's appointment", "Call mom", "Groceries for dinner", "20-minute walk", "Family dinner", "Book the car service", "Pack for tomorrow", "In bed before 23:00"],
+      settings: "Settings", cityBanner: "Set your city to show prayer times.", useLocation: "Use my location", chooseCity: "Choose a city",
+      done: "done", title: "Title", titlePh: "E.g. Call mom", block: "Prayer block", time: "Time", optional: "(optional)", clear: "Clear",
+      repeat: "Repeat", deleteQ: "Delete:", thisTime: "This time", allSeries: "Whole series", delete: "Delete", cancel: "Cancel", save: "Save",
+      city: "City (prayer times)", exampleTimes: "Preview: the times shown are examples, not a real calculation.", method: "Calculation method",
+      mIsna: "ISNA (North America)", mMwl: "Muslim World League", mEgypt: "Egyptian General Authority", mKarachi: "University of Karachi", mMakkah: "Umm al-Qura (Makkah)",
+      methodNote: "Chosen for your region. You can change it.", asr: "Asr time", reminder: "Reminder before the next prayer", theme: "Appearance",
+      privacy: "Your tasks stay on this phone. No account needed.",
+    },
+  };
+  const L = I18N[LANG];
+  document.documentElement.lang = LANG;
+  if (LANG !== "fr") {
+    document.title = "Wakto · Interactive preview";
+    document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = L[el.dataset.i18n]; });
+    document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = L[el.dataset.i18nPh]; });
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", L[el.dataset.i18nAria]); });
+  }
+
   // ---------- Données d'exemple ----------
   const prayers = [
     { name: "Fajr", time: "06:12" }, { name: "Dhuhr", time: "12:48" }, { name: "Asr", time: "15:27" },
@@ -169,20 +203,20 @@
   let nextId = 1;
   const t = (block, label, extra = {}) => ({ id: nextId++, block, label, done: false, at: "", repeat: "none", days: [], carried: false, ...extra });
   let tasks = [
-    t(0, "Lire 10 minutes", { done: true, repeat: "daily" }),
-    t(0, "Préparer le petit-déjeuner", { done: true }),
-    t(1, "Répondre aux e-mails importants", { done: true }),
-    t(1, "Rendez-vous médical", { done: true, at: "14:30" }),
-    t(2, "Appeler maman"),
-    t(2, "Courses pour le dîner"),
-    t(2, "Marche de 20 minutes"),
-    t(3, "Dîner en famille"),
-    t(3, "Réserver le garage", { carried: true }),
-    t(4, "Préparer les affaires de demain"),
-    t(4, "Coucher avant 23:00"),
+    t(0, L.tasks[0], { done: true, repeat: "daily" }),
+    t(0, L.tasks[1], { done: true }),
+    t(1, L.tasks[2], { done: true }),
+    t(1, L.tasks[3], { done: true, at: "14:30" }),
+    t(2, L.tasks[4]),
+    t(2, L.tasks[5]),
+    t(2, L.tasks[6]),
+    t(3, L.tasks[7]),
+    t(3, L.tasks[8], { carried: true }),
+    t(4, L.tasks[9]),
+    t(4, L.tasks[10]),
   ];
   const settings = { reminder: 15, theme: "auto", city: "Toronto", asr: "standard", method: "isna" };
-  const DAYS = ["L", "M", "M", "J", "V", "S", "D"];
+  const DAYS = L.weekdays;
 
   // ---------- Outils ----------
   const $ = (id) => document.getElementById(id);
@@ -216,7 +250,7 @@
     $("next-prayer").className = "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition-colors " +
       (soon ? "border-w-accent/40 bg-w-accent-soft text-w-accent" : "border-w-border bg-w-surface text-w-muted");
     $("next-prayer-dot").className = "h-1.5 w-1.5 rounded-full " + (soon ? "bg-w-accent" : "bg-w-muted");
-    $("next-prayer-text").textContent = `${prayers[nxt].name} dans ${formatDelay(delay)}`;
+    $("next-prayer-text").textContent = `${prayers[nxt].name} ${L.in} ${formatDelay(delay)}`;
 
     const box = $("blocks"); box.innerHTML = "";
     prayers.forEach((p, pi) => {
@@ -227,12 +261,12 @@
       sec.className = "rounded-2xl border bg-w-surface px-4 pb-1.5 pt-3 transition-colors " + (isCur ? "border-w-accent/50" : "border-w-border");
       sec.innerHTML = `
         <div class="mb-1 flex items-baseline justify-between">
-          <h2 class="text-sm font-semibold ${isCur ? "text-w-accent" : ""}">${p.name}${isCur ? '<span class="ml-2 text-[11px] font-normal text-w-muted">en cours</span>' : ""}</h2>
+          <h2 class="text-sm font-semibold ${isCur ? "text-w-accent" : ""}">${p.name}${isCur ? '<span class="ml-2 text-[11px] font-normal text-w-muted">' + L.now + '</span>' : ""}</h2>
           ${hasCity ? `<span class="text-xs tabular-nums text-w-muted">${p.time}</span>` : ""}
         </div>
         <ul class="divide-y divide-w-border">${list.map(taskRow).join("")}</ul>
         <button data-add="${pi}" class="mt-0.5 flex w-full items-center gap-3 py-2 text-left text-xs text-w-muted hover:text-w-text">
-          <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg></span> Ajouter
+          <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg></span> ${L.add}
         </button>`;
       box.appendChild(sec);
     });
@@ -258,8 +292,8 @@
   // Indications discrètes : tâche répétée (icône), tâche reportée de la veille (« d'hier »)
   function meta(x) {
     let m = "";
-    if (x.repeat !== "none") m += `<span class="shrink-0 self-center text-w-faint" title="${x.repeat === "daily" ? "Chaque jour" : "Jours choisis"}" aria-label="Tâche répétée"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g vector-effect="non-scaling-stroke"><path vector-effect="non-scaling-stroke" d="M17 2l4 4-4 4"/><path vector-effect="non-scaling-stroke" d="M3 11v-1a4 4 0 0 1 4-4h14"/><path vector-effect="non-scaling-stroke" d="M7 22l-4-4 4-4"/><path vector-effect="non-scaling-stroke" d="M21 13v1a4 4 0 0 1-4 4H3"/></g></svg></span>`;
-    if (x.carried && !x.done) m += `<span class="shrink-0 text-[11px] text-w-muted">d'hier</span>`;
+    if (x.repeat !== "none") m += `<span class="shrink-0 self-center text-w-faint" title="${x.repeat === "daily" ? L.daily : L.days}" aria-label="${L.repeated}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g vector-effect="non-scaling-stroke"><path vector-effect="non-scaling-stroke" d="M17 2l4 4-4 4"/><path vector-effect="non-scaling-stroke" d="M3 11v-1a4 4 0 0 1 4-4h14"/><path vector-effect="non-scaling-stroke" d="M7 22l-4-4 4-4"/><path vector-effect="non-scaling-stroke" d="M21 13v1a4 4 0 0 1-4 4H3"/></g></svg></span>`;
+    if (x.carried && !x.done) m += `<span class="shrink-0 text-[11px] text-w-muted">${L.yesterday}</span>`;
     return m;
   }
 
@@ -282,7 +316,7 @@
     $("f-blocks").innerHTML = prayers.map((p, i) => `<button type="button" data-b="${i}" ${chip(i === chosenBlock)}>${p.name}</button>`).join("");
   }
   function renderRepeat() {
-    const opts = [["none", "Jamais"], ["daily", "Chaque jour"], ["days", "Jours choisis"]];
+    const opts = [["none", L.never], ["daily", L.daily], ["days", L.days]];
     $("f-repeat").innerHTML = opts.map(([v, l]) => `<button type="button" data-rep="${v}" ${chip(chosenRepeat === v)}>${l}</button>`).join("");
     const show = chosenRepeat === "days";
     $("f-days").classList.toggle("hidden", !show); $("f-days").classList.toggle("flex", show);
@@ -298,7 +332,7 @@
   function openTask(task, block = 0) {
     editing = task;
     chosenBlock = task ? task.block : block;
-    $("task-sheet-title").textContent = task ? "Modifier la tâche" : "Nouvelle tâche";
+    $("task-sheet-title").textContent = task ? L.editTask : L.newTask;
     $("f-title").value = task ? task.label : "";
     $("f-time").value = task ? task.at : "";
     $("f-delete").classList.toggle("hidden", !task);
@@ -330,11 +364,11 @@
   $("scrim").onclick = closeAll;
 
   function renderSettings() {
-    const rem = [[0, "Aucun"], [10, "10 min"], [15, "15 min"], [30, "30 min"]];
+    const rem = [[0, L.none], [10, "10 min"], [15, "15 min"], [30, "30 min"]];
     $("s-reminder").innerHTML = rem.map(([v, l]) => `<button data-r="${v}" ${chip(settings.reminder === v)}>${l}</button>`).join("");
-    const asr = [["standard", "Majoritaire"], ["hanafi", "Hanafite"]];
+    const asr = [["standard", L.standard], ["hanafi", L.hanafi]];
     $("s-asr").innerHTML = asr.map(([v, l]) => `<button data-a="${v}" ${chip(settings.asr === v)}>${l}</button>`).join("");
-    const th = [["auto", "Auto"], ["light", "Clair"], ["dark", "Sombre"]];
+    const th = [["auto", L.auto], ["light", L.light], ["dark", L.dark]];
     $("s-theme").innerHTML = th.map(([v, l]) => `<button data-t="${v}" ${chip(settings.theme === v)}>${l}</button>`).join("");
   }
   $("s-reminder").addEventListener("click", (e) => { const b = e.target.closest("[data-r]"); if (b) { settings.reminder = Number(b.dataset.r); renderSettings(); render(); } });
@@ -360,7 +394,7 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
 
   // ---------- Démarrage ----------
-  $("today-label").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  $("today-label").textContent = new Date().toLocaleDateString(L.locale, { weekday: "long", day: "numeric", month: "long" });
   $("real-time").addEventListener("change", render);
   $("sim-time").addEventListener("input", render);
   setInterval(render, 30000);
