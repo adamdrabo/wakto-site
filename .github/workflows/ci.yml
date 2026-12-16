@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, preprod]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, build and audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+
+      - name: Lint HTML
+        run: npx --yes html-validate@11.29.0 "**/*.html"
+
+      - name: Build check
+        run: |
+          for f in index.html favicon.svg og.png apercu/index.html apercu/app.css vercel.json; do
+            test -s "$f" || { echo "Missing or empty: $f"; exit 1; }
+          done
+          node -e "JSON.parse(require('fs').readFileSync('vercel.json','utf8'))"
+
+      - name: Audit for leftover form secrets and placeholders
+        run: |
+          if grep -rInE "TON-CODE|REMPLACER_PAR|À COMPLÉTER" --include="*.html" .; then
+            echo "Placeholder found"; exit 1
+          fi
+
+      - name: Check internal links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8
+        with:
+          args: --offline --include-fragments --no-progress "./**/*.html"
+          fail: true
