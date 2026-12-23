@@ -33,7 +33,7 @@ jobs:
 
       - name: Build check
         run: |
-          for f in index.html en/index.html favicon.svg og.png apercu/index.html apercu/app.css vercel.json; do
+          for f in index.html en/index.html favicon.svg og.png apercu/index.html apercu/app.css apercu/app.js fonts/outfit-latin.woff2 vercel.json; do
             test -s "$f" || { echo "Missing or empty: $f"; exit 1; }
           done
           node -e "JSON.parse(require('fs').readFileSync('vercel.json','utf8'))"
