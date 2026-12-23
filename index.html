@@ -12,18 +12,20 @@
   <meta property="og:image" content="https://wakto.app/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#FAF9F6" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#0E0E10" media="(prefers-color-scheme: dark)" />
   <link rel="canonical" href="https://wakto.app/" />
   <link rel="alternate" hreflang="fr" href="https://wakto.app/" />
   <link rel="alternate" hreflang="en" href="https://wakto.app/en/" />
   <link rel="alternate" hreflang="x-default" href="https://wakto.app/" />
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="./fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
   <script>
     // Applique le thème choisi avant l'affichage, pour éviter un flash de l'autre couleur
     try { const t = localStorage.getItem("wakto-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
   </script>
   <style>
-    /* Valeurs reprises à l'identique de la fiche de design Wakto (aperçu v4) */
+    /* Valeurs de la fiche de design Wakto (design validé du 21 déc. 2026) */
+    @font-face { font-family: Outfit; src: url("./fonts/outfit-latin.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
     :root {
       --bg: #FAF9F6; --surface: #FFFFFF; --text: #18181B; --muted: #71717A; --faint: #A1A1AA;
       --border: #E4E4E7; --accent: #15803D; --accent-soft: #F0FDF4; --frame: #18181B;
@@ -32,12 +34,12 @@
     /* Sombre : suit le téléphone par défaut, ou le choix fait avec le bouton (mémorisé sur l'appareil) */
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg: #121214; --surface: #1A1A1D; --text: #F4F4F5; --muted: #A1A1AA; --faint: #63636B;
+        --bg: #0E0E10; --surface: #1A1A1E; --text: #F4F4F5; --muted: #A1A1AA; --faint: #63636B;
         --border: #2E2E33; --accent: #4ADE80; --accent-soft: #14251A; --frame: #2A2A2E;
       }
     }
     :root[data-theme="dark"] {
-      --bg: #121214; --surface: #1A1A1D; --text: #F4F4F5; --muted: #A1A1AA; --faint: #63636B;
+      --bg: #0E0E10; --surface: #1A1A1E; --text: #F4F4F5; --muted: #A1A1AA; --faint: #63636B;
         --border: #2E2E33; --accent: #4ADE80; --accent-soft: #14251A; --frame: #2A2A2E;
       color-scheme: dark;
     }
@@ -46,7 +48,7 @@
     html { -webkit-text-size-adjust: 100%; }
     body {
       margin: 0; background: var(--bg); color: var(--text);
-      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: Outfit, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased;
     }
     a { color: var(--accent); text-decoration: none; }
@@ -172,7 +174,7 @@
           </div>
           <div>
             <h3>Calme et privée</h3>
-            <p>Aucune publicité, aucun fil social, aucun compte. Tes tâches restent sur ton téléphone.</p>
+            <p>Aucune publicité, aucun fil social, aucun compte. Tes tâches sont enregistrées sur ton téléphone.</p>
           </div>
         </div>
       </section>
