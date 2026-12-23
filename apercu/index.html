@@ -5,416 +5,168 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-title" content="Wakto" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#FAF9F6" />
+  <meta name="robots" content="noindex" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
   <title>Wakto · Aperçu interactif</title>
-  <!-- CSS compilé avec Tailwind CSS 4.3.5 (aucun script Tailwind dans le navigateur) -->
+  <link rel="preload" href="../fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
   <link rel="stylesheet" href="./app.css" />
-  <meta name="robots" content="noindex" />
-  
-  <style>
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { scrollbar-width: none; }
-    .sheet { transition: transform .25s ease, opacity .25s ease; }
-    .sheet[data-open="false"] { transform: translateY(100%); opacity: 0; pointer-events: none; }
-    .scrim { transition: opacity .2s ease; }
-    .scrim[data-open="false"] { opacity: 0; pointer-events: none; }
-    /* Zone tactile invisible de 44 px autour des petites commandes ; le dessin ne change pas */
-    /* Mode téléphone (?telephone=1 ou écran d'accueil) : le vrai téléphone affiche déjà l'heure, l'encoche et la barre du bas */
-    .device .fake-chrome { display: none !important; }
-    .device #screen { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
-    .device #task-sheet, .device #settings-sheet { padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
-    .hit { position: relative; }
-    .hit::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
-  </style>
 </head>
-<body class="h-dvh overflow-hidden bg-w-bg font-sans text-w-text antialiased">
-<script>
-  if (new URLSearchParams(location.search).get("telephone") === "1" || matchMedia("(display-mode: standalone)").matches || navigator.standalone) document.documentElement.classList.add("device");
-</script>
-<main class="h-dvh w-full">
+<body>
+<main id="screen">
 
-  <!-- Écran de l'app : le cadre du téléphone est dessiné par la page d'attente -->
-  <div class="relative h-full w-full">
-    <div id="screen" class="relative flex h-full w-full flex-col overflow-hidden bg-w-bg">
+  <!-- Ciel de la prière en cours : un calque par prière, pour un fondu d'environ 1 s au changement -->
+  <div id="sky" aria-hidden="true">
+    <div class="sky"></div><div class="sky"></div><div class="sky"></div><div class="sky"></div><div class="sky"></div>
+    <svg id="stars" width="351" height="330"></svg>
+  </div>
 
-      <div class="fake-chrome absolute left-1/2 top-2 z-40 h-6 w-28 -translate-x-1/2 rounded-full bg-black"></div>
+  <div class="island fake-chrome"></div>
+  <div class="status num fake-chrome" aria-hidden="true">
+    <span id="status-time"></span>
+    <span class="sys">
+      <svg width="16" height="10" viewBox="0 0 16 10" fill="currentColor"><rect x="0" y="6" width="3" height="4" rx="1"/><rect x="4.5" y="4" width="3" height="6" rx="1"/><rect x="9" y="2" width="3" height="8" rx="1"/><rect x="13" y="0" width="3" height="10" rx="1"/></svg>
+      <svg width="22" height="10" viewBox="0 0 22 10" fill="none" stroke="currentColor"><rect x="0.5" y="0.5" width="18" height="9" rx="2"/><rect x="2" y="2" width="12" height="6" rx="1" fill="currentColor" stroke="none"/><rect x="19.5" y="3" width="2" height="4" rx="1" fill="currentColor" stroke="none"/></svg>
+    </span>
+  </div>
 
-      <!-- Barre d'état -->
-      <div class="fake-chrome flex items-center justify-between px-8 pb-1 pt-3 text-xs font-medium">
-        <span id="status-time">15:12</span>
-        <span class="flex items-center gap-1 text-w-muted" aria-hidden="true">
-          <svg width="16" height="10" viewBox="0 0 16 10" fill="currentColor"><rect x="0" y="6" width="3" height="4" rx="1"/><rect x="4.5" y="4" width="3" height="6" rx="1"/><rect x="9" y="2" width="3" height="8" rx="1"/><rect x="13" y="0" width="3" height="10" rx="1"/></svg>
-          <svg width="22" height="10" viewBox="0 0 22 10" fill="none" stroke="currentColor"><rect x="0.5" y="0.5" width="18" height="9" rx="2"/><rect x="2" y="2" width="12" height="6" rx="1" fill="currentColor" stroke="none"/><rect x="19.5" y="3" width="2" height="4" rx="1" fill="currentColor" stroke="none"/></svg>
-        </span>
-      </div>
+  <header class="top">
+    <h1>
+      <!-- Un cercle se remplit quand toutes les tâches de son bloc sont faites (1er cercle = Fajr) -->
+      <svg id="logo" width="74" height="30" role="img" aria-label="Wakto" viewBox="0 0 279.8 115.1"><g transform="translate(-4.62,-6.15) scale(1.538)"><line x1="12.28" y1="60.99" x2="15.72" y2="67.01" stroke="currentColor" stroke-width="3.2"/><line x1="19.99" y1="66.85" x2="28.51" y2="49.15" stroke="currentColor" stroke-width="3.2"/><line x1="32.68" y1="49.05" x2="42.32" y2="66.95" stroke="currentColor" stroke-width="3.2"/><line x1="47.31" y1="67.36" x2="87.19" y2="15.64" stroke="currentColor" stroke-width="3.2"/><circle cx="10" cy="57" r="4.6" stroke="currentColor" stroke-width="3"/><circle cx="18" cy="71" r="4.6" stroke="currentColor" stroke-width="3"/><circle cx="30.5" cy="45" r="4.6" stroke="currentColor" stroke-width="3"/><circle cx="44.5" cy="71" r="4.6" stroke="currentColor" stroke-width="3"/><circle cx="90" cy="12" r="4.6" stroke="currentColor" stroke-width="3"/></g><g transform="translate(106.69,103.08) scale(0.08511)"><path d="M274.5 10.0Q208 10 155.0 -22.25Q102.0 -54.5 71.25 -109.75Q40.5 -165.0 40.5 -234.0Q40.5 -303.5 71.25 -359.0Q102.0 -414.5 154.75 -447.25Q207.5 -480.0 273.5 -480.0Q327.5 -480.0 370.0 -458.5Q412.5 -437.0 439.25 -398.5Q466 -360 471.5 -309.0V-161.5Q465.5 -110.5 439.0 -71.75Q412.5 -33.0 370.25 -11.5Q328 10 274.5 10.0ZM285.5 -56.5Q359.0 -56.5 403.25 -105.75Q447.5 -155.0 447.5 -234.5Q447.5 -288.0 427.25 -328.25Q407.0 -368.5 370.25 -391.0Q333.5 -413.5 284.5 -413.5Q234.5 -413.5 196.0 -390.5Q157.5 -367.5 135.25 -327.25Q113 -287 113 -235Q113 -183 135.25 -142.75Q157.5 -102.5 196.5 -79.5Q235.5 -56.5 285.5 -56.5ZM443.5 0.0V-126.0L457.5 -241.5L443.5 -355.0V-470.0H514V0ZM949.0 0 708.5 -241.0 945.0 -470H1032.0L775.0 -222.5L777.5 -262.5L1041.5 0.0ZM645.5 0.0V-708.0H716.0V0ZM1192.5 0.0V-668.0H1263.0V0ZM1074.0 -406.5V-470H1381.0V-406.5ZM1680.0 10Q1611.5 10.0 1556.25 -22.75Q1501.0 -55.5 1468.5 -111.5Q1436.0 -167.5 1436.0 -236.5Q1436.0 -305 1468.5 -360.0Q1501.0 -415 1556.25 -447.5Q1611.5 -480.0 1680.0 -480Q1748.5 -480.0 1803.75 -447.75Q1859.0 -415.5 1891.5 -360.25Q1924.0 -305 1924.0 -236.5Q1924.0 -167 1891.5 -111.25Q1859.0 -55.5 1803.75 -22.75Q1748.5 10.0 1680.0 10ZM1680.0 -57.5Q1729.5 -57.5 1768.25 -80.75Q1807.0 -104 1829.25 -144.75Q1851.5 -185.5 1851.5 -237.0Q1851.5 -287.5 1829.0 -327.0Q1806.5 -366.5 1768.0 -389.5Q1729.5 -412.5 1680.0 -412.5Q1631.0 -412.5 1592.0 -389.5Q1553.0 -366.5 1530.75 -327.0Q1508.5 -287.5 1508.5 -236.5Q1508.5 -185.0 1530.75 -144.5Q1553.0 -104 1592.0 -80.75Q1631.0 -57.5 1680.0 -57.5Z" class="ink"/></g></svg>
+    </h1>
+    <button id="open-settings" class="iconbtn hit" type="button" aria-label="Réglages" data-i18n-aria="settings">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+  <p id="today" class="t13"></p>
+  <div id="next-wrap"><p id="next" class="pill t13 num"></p></div>
 
-      <!-- En-tête -->
-      <header class="px-6 pb-3 pt-5">
-        <div class="flex items-center justify-between">
-          <p class="text-xs text-w-muted" id="today-label">Aujourd'hui</p>
-          <button id="open-settings" class="hit -mr-2 rounded-full p-2 text-w-muted hover:text-w-text" aria-label="Réglages" data-i18n-aria="settings">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" vector-effect="non-scaling-stroke"/><path vector-effect="non-scaling-stroke" d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-          </button>
-        </div>
-        <h1 class="mt-0.5 text-2xl font-semibold tracking-tight">Wakto</h1>
-      </header>
-
-      <!-- Rappel discret de la prochaine prière -->
-      <div id="next-prayer-wrap" class="px-6 pb-3">
-        <div id="next-prayer" class="inline-flex items-center gap-2 rounded-full border border-w-border bg-w-surface px-3 py-1.5 text-xs text-w-muted">
-          <span id="next-prayer-dot" class="h-1.5 w-1.5 rounded-full bg-w-muted"></span>
-          <span id="next-prayer-text">Asr dans 15 min</span>
-        </div>
-      </div>
-
-      <!-- Premier lancement : tant que la ville n'est pas indiquée, aucune heure n'est affichée (jamais d'heure approximative).
-           La permission de localisation n'est demandée que si la personne touche « Utiliser ma position ». -->
-      <div id="city-banner" class="px-6 pb-3">
-        <div class="rounded-xl border border-dashed border-w-border px-3 py-2 text-xs text-w-muted">
-          <p data-i18n="cityBanner">Indique ta ville pour afficher les heures de prière.</p>
-          <div class="mt-1.5 flex gap-4">
-            <button id="city-banner-locate" class="hit text-w-accent" data-i18n="useLocation">Utiliser ma position</button>
-            <button id="city-banner-btn" class="hit text-w-accent" data-i18n="chooseCity">Choisir une ville</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Blocs de prière -->
-      <div id="blocks" class="no-scrollbar flex-1 space-y-3 overflow-y-auto px-4 pb-4"></div>
-
-      <!-- Compteur discret, en pied d'écran : une information, pas un score -->
-      <p class="pb-1 pt-1 text-center text-[11px] text-w-muted"><span id="done-count">0</span> / <span id="total-count">0</span> <span data-i18n="done">faites</span></p>
-
-      <div class="fake-chrome flex justify-center pb-2 pt-1"><div class="h-1 w-32 rounded-full bg-w-text/20"></div></div>
-
-      <!-- Voile -->
-      <div id="scrim" data-open="false" class="scrim absolute inset-0 z-20 bg-w-scrim"></div>
-
-      <!-- Modale : ajout / édition rapide -->
-      <form id="task-sheet" data-open="false" class="sheet absolute inset-x-0 bottom-0 z-30 rounded-t-3xl border-t border-w-border bg-w-surface px-6 pb-8 pt-3" autocomplete="off">
-        <div class="mx-auto mb-4 h-1 w-10 rounded-full bg-w-border"></div>
-        <h2 id="task-sheet-title" class="mb-4 text-base font-semibold">Nouvelle tâche</h2>
-
-        <label class="block text-xs text-w-muted" for="f-title" data-i18n="title">Titre</label>
-        <input id="f-title" required maxlength="60" class="mt-1 w-full rounded-xl border border-w-border bg-w-bg px-3 py-2.5 text-sm outline-none focus:border-w-accent" placeholder="Ex. Appeler maman" data-i18n-ph="titlePh" />
-
-        <p class="mt-4 text-xs text-w-muted" data-i18n="block">Bloc de prière</p>
-        <div id="f-blocks" class="mt-1.5 flex flex-wrap gap-1.5"></div>
-
-        <label class="mt-4 block text-xs text-w-muted" for="f-time"><span data-i18n="time">Heure</span> <span class="text-w-muted" data-i18n="optional">(optionnelle)</span></label>
-        <div class="mt-1 flex items-center gap-2">
-          <input id="f-time" type="time" class="rounded-xl border border-w-border bg-w-bg px-3 py-2 text-sm tabular-nums outline-none focus:border-w-accent" />
-          <button type="button" id="f-time-clear" class="text-xs text-w-muted hover:text-w-text" data-i18n="clear">Retirer</button>
-        </div>
-
-        <p class="mt-4 text-xs text-w-muted" data-i18n="repeat">Répéter</p>
-        <div id="f-repeat" class="mt-1.5 flex flex-wrap gap-1.5"></div>
-        <div id="f-days" class="mt-2 hidden gap-1"></div>
-
-        <!-- Suppression d'une tâche répétée : cette fois ou toute la série -->
-        <div id="f-delete-confirm" class="mt-5 hidden items-center gap-2 rounded-xl bg-w-bg px-3 py-2 text-xs text-w-muted">
-          <span class="mr-auto" data-i18n="deleteQ">Supprimer :</span>
-          <button type="button" id="f-del-once" class="rounded-full border border-w-border px-3 py-1 hover:text-w-text" data-i18n="thisTime">Cette fois</button>
-          <button type="button" id="f-del-all" class="rounded-full border border-w-border px-3 py-1 hover:text-w-text" data-i18n="allSeries">Toute la série</button>
-        </div>
-
-        <div class="mt-6 flex items-center gap-2">
-          <button type="button" id="f-delete" class="mr-auto hidden text-sm text-w-muted hover:text-w-text" data-i18n="delete">Supprimer</button>
-          <button type="button" id="f-cancel" class="ml-auto rounded-full px-4 py-2 text-sm text-w-muted hover:text-w-text" data-i18n="cancel">Annuler</button>
-          <button type="submit" class="rounded-full bg-w-accent px-5 py-2 text-sm font-medium text-w-bg" data-i18n="save">Enregistrer</button>
-        </div>
-      </form>
-
-      <!-- Réglages essentiels -->
-      <div id="settings-sheet" data-open="false" class="sheet absolute inset-x-0 bottom-0 z-30 rounded-t-3xl border-t border-w-border bg-w-surface px-6 pb-8 pt-3">
-        <div class="mx-auto mb-4 h-1 w-10 rounded-full bg-w-border"></div>
-        <div class="mb-4 flex items-center justify-between">
-          <h2 class="text-base font-semibold" data-i18n="settings">Réglages</h2>
-          <button id="close-settings" class="text-sm text-w-accent">OK</button>
-        </div>
-
-        <label class="block text-xs text-w-muted" for="s-city" data-i18n="city">Ville (heures de prière)</label>
-        <input id="s-city" value="Toronto" placeholder="Ex. Toronto" class="mt-1 w-full rounded-xl border border-w-border bg-w-bg px-3 py-2.5 text-sm outline-none focus:border-w-accent" />
-        <button id="s-locate" class="hit mt-1.5 text-xs text-w-accent" data-i18n="useLocation">Utiliser ma position</button>
-        <p class="mt-1 text-[11px] text-w-muted" data-i18n="exampleTimes">Aperçu : les heures affichées sont des exemples, pas un calcul réel.</p>
-
-        <label class="mt-5 block text-xs text-w-muted" for="s-method" data-i18n="method">Méthode de calcul</label>
-        <div class="relative mt-1">
-        <select id="s-method" class="w-full appearance-none rounded-xl border border-w-border bg-w-bg py-2.5 pl-3 pr-9 text-sm text-w-text outline-none focus:border-w-accent">
-          <option value="isna" selected data-i18n="mIsna">ISNA (Amérique du Nord)</option>
-          <option value="mwl" data-i18n="mMwl">Ligue islamique mondiale</option>
-          <option value="egypt" data-i18n="mEgypt">Autorité égyptienne</option>
-          <option value="karachi" data-i18n="mKarachi">Université de Karachi</option>
-          <option value="makkah" data-i18n="mMakkah">Umm al-Qura (La Mecque)</option>
-        </select>
-        <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-w-muted" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
-        </div>
-        <p class="mt-1 text-[11px] text-w-muted" data-i18n="methodNote">Choisie selon ta région. Modifiable.</p>
-
-        <p class="mt-5 text-xs text-w-muted" data-i18n="asr">Heure d'Asr</p>
-        <div id="s-asr" class="mt-1.5 grid grid-cols-2 gap-1.5"></div>
-
-        <p class="mt-5 text-xs text-w-muted" data-i18n="reminder">Rappel avant la prière suivante</p>
-        <div id="s-reminder" class="mt-1.5 grid grid-cols-4 gap-1.5"></div>
-
-        <p class="mt-5 text-xs text-w-muted" data-i18n="theme">Apparence</p>
-        <div id="s-theme" class="mt-1.5 grid grid-cols-3 gap-1.5"></div>
-
-        <p class="mt-6 text-[11px] text-w-muted" data-i18n="privacy">Tes tâches restent sur ce téléphone. Aucun compte requis.</p>
-      </div>
+  <!-- Sans ville : aucune heure, aucun ciel. La position n'est demandée que si la personne touche le lien. -->
+  <div id="banner" class="banner" hidden>
+    <span class="bang t13" aria-hidden="true">!</span>
+    <div>
+      <p data-i18n="cityBanner">Indique ta ville pour afficher les heures de prière.</p>
+      <button type="button" class="link" data-locate data-i18n="useLocation">Utiliser ma position</button>
+      <button type="button" class="link" id="banner-city" data-i18n="chooseCity">Choisir une ville</button>
     </div>
   </div>
 
-  <!-- Heure réelle du visiteur ; heures de prière d'exemple -->
-  <input id="sim-time" type="hidden" value="15:12" />
-  <input type="checkbox" id="real-time" checked hidden />
-</main>
+  <div id="scroll">
+    <div id="word" aria-hidden="true"></div>
+    <div id="blocks"></div>
+  </div>
 
-<script>
-  // ---------- Langue : français par défaut, anglais avec ?lang=en ----------
-  const LANG = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr";
-  const I18N = {
-    fr: {
-      in: "dans", now: "en cours", add: "Ajouter", newTask: "Nouvelle tâche", editTask: "Modifier la tâche",
-      daily: "Chaque jour", days: "Jours choisis", never: "Jamais", repeated: "Tâche répétée", yesterday: "d'hier",
-      none: "Aucun", standard: "Majoritaire", hanafi: "Hanafite", auto: "Auto", light: "Clair", dark: "Sombre",
-      weekdays: ["L", "M", "M", "J", "V", "S", "D"], locale: "fr-FR", h12: false,
-      tasks: ["Lire 10 minutes", "Préparer le petit-déjeuner", "Répondre aux e-mails importants", "Rendez-vous médical", "Appeler maman", "Courses pour le dîner", "Marche de 20 minutes", "Dîner en famille", "Réserver le garage", "Préparer les affaires de demain", "Coucher avant 23:00"],
-    },
-    en: {
-      in: "in", now: "now", add: "Add", newTask: "New task", editTask: "Edit task",
-      daily: "Every day", days: "Chosen days", never: "Never", repeated: "Repeated task", yesterday: "yesterday",
-      none: "None", standard: "Standard", hanafi: "Hanafi", auto: "Auto", light: "Light", dark: "Dark",
-      weekdays: ["M", "T", "W", "T", "F", "S", "S"], locale: "en-US", h12: true,
-      tasks: ["Read for 10 minutes", "Make breakfast", "Reply to important emails", "Doctor's appointment", "Call mom", "Groceries for dinner", "20-minute walk", "Family dinner", "Book the car service", "Pack for tomorrow", "In bed before 11:00 PM"],
-      settings: "Settings", cityBanner: "Set your city to show prayer times.", useLocation: "Use my location", chooseCity: "Choose a city",
-      done: "done", title: "Title", titlePh: "E.g. Call mom", block: "Prayer block", time: "Time", optional: "(optional)", clear: "Clear",
-      repeat: "Repeat", deleteQ: "Delete:", thisTime: "This time", allSeries: "Whole series", delete: "Delete", cancel: "Cancel", save: "Save",
-      city: "City (prayer times)", exampleTimes: "Preview: the times shown are examples, not a real calculation.", method: "Calculation method",
-      mIsna: "ISNA (North America)", mMwl: "Muslim World League", mEgypt: "Egyptian General Authority", mKarachi: "University of Karachi", mMakkah: "Umm al-Qura (Makkah)",
-      methodNote: "Chosen for your region. You can change it.", asr: "Asr time", reminder: "Reminder before the next prayer", theme: "Appearance",
-      privacy: "Your tasks stay on this phone. No account needed.",
-    },
-  };
-  const L = I18N[LANG];
-  document.documentElement.lang = LANG;
-  if (LANG !== "fr") {
-    document.title = "Wakto · Interactive preview";
-    document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = L[el.dataset.i18n]; });
-    document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = L[el.dataset.i18nPh]; });
-    document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", L[el.dataset.i18nAria]); });
-  }
+  <p id="counter" class="t13 num"></p>
+  <div class="homebar fake-chrome"></div>
 
-  // ---------- Données d'exemple ----------
-  const prayers = [
-    { name: "Fajr", time: "06:12" }, { name: "Dhuhr", time: "12:48" }, { name: "Asr", time: "15:27" },
-    { name: "Maghrib", time: "17:58" }, { name: "Isha", time: "19:22" },
-  ];
-  let nextId = 1;
-  const t = (block, label, extra = {}) => ({ id: nextId++, block, label, done: false, at: "", repeat: "none", days: [], carried: false, ...extra });
-  let tasks = [
-    t(0, L.tasks[0], { done: true, repeat: "daily" }),
-    t(0, L.tasks[1], { done: true }),
-    t(1, L.tasks[2], { done: true }),
-    t(1, L.tasks[3], { done: true, at: "14:30" }),
-    t(2, L.tasks[4]),
-    t(2, L.tasks[5]),
-    t(2, L.tasks[6]),
-    t(3, L.tasks[7]),
-    t(3, L.tasks[8], { carried: true }),
-    t(4, L.tasks[9]),
-    t(4, L.tasks[10]),
-  ];
-  const settings = { reminder: 15, theme: "auto", city: "Toronto", asr: "standard", method: "isna" };
-  const DAYS = L.weekdays;
+  <div id="scrim" class="scrim"></div>
 
-  // ---------- Outils ----------
-  const $ = (id) => document.getElementById(id);
-  const toMin = (s) => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
-  const pad = (n) => String(n).padStart(2, "0");
-  const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  <!-- Tâche : ajout ou modification -->
+  <form id="task-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="task-title" autocomplete="off" novalidate inert>
+    <div class="grab"></div>
+    <div class="bar">
+      <button type="button" class="side" data-close data-i18n="cancel">Annuler</button>
+      <h2 id="task-title">Nouvelle tâche</h2>
+      <button type="submit" class="side end strong" id="task-ok">OK</button>
+    </div>
+    <div class="body">
+      <label class="lbl" for="f-title" data-i18n="title">Titre</label>
+      <input id="f-title" class="field" type="text" maxlength="60" placeholder="Ex. Appeler maman" data-i18n-ph="titlePh" />
 
-  function nowMinutes() {
-    if ($("real-time").checked) { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
-    return toMin($("sim-time").value || "15:12");
-  }
-  function currentIndex(now) {
-    if (now < toMin(prayers[0].time)) return prayers.length - 1; // avant Fajr : Isha de la veille
-    let idx = 0; prayers.forEach((p, i) => { if (toMin(p.time) <= now) idx = i; }); return idx;
-  }
-  // Affichage des heures : 24 h en français, 12 h AM/PM en anglais. Les données restent en HH:MM.
-  function fmtTime(hhmm) {
-    if (!L.h12) return hhmm;
-    const [h, m] = hhmm.split(":").map(Number);
-    return `${h % 12 || 12}:${pad(m)} ${h < 12 ? "AM" : "PM"}`;
-  }
-  function formatDelay(m) {
-    if (m < 60) return `${m} min`;
-    const h = Math.floor(m / 60), r = m % 60; return r ? `${h} h ${pad(r)}` : `${h} h`;
-  }
+      <p class="lbl" id="l-block" data-i18n="block">Bloc de prière</p>
+      <div id="f-blocks" class="seg" role="group" aria-labelledby="l-block"></div>
 
-  // ---------- Écran principal ----------
-  function render() {
-    const now = nowMinutes(), cur = currentIndex(now), nxt = (cur + 1) % prayers.length;
-    let delay = toMin(prayers[nxt].time) - now; if (delay <= 0) delay += 1440;
-    $("status-time").textContent = fmtTime(`${pad(Math.floor(now / 60))}:${pad(now % 60)}`);
-
-    // Sans ville : pas d'heure, pas de pastille, pas de bloc « en cours ».
-    const hasCity = !!settings.city.trim();
-    $("next-prayer-wrap").classList.toggle("hidden", !hasCity);
-    const soon = settings.reminder > 0 && delay <= settings.reminder;
-    $("next-prayer").className = "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition-colors " +
-      (soon ? "border-w-accent/40 bg-w-accent-soft text-w-accent" : "border-w-border bg-w-surface text-w-muted");
-    $("next-prayer-dot").className = "h-1.5 w-1.5 rounded-full " + (soon ? "bg-w-accent" : "bg-w-muted");
-    $("next-prayer-text").textContent = `${prayers[nxt].name} ${L.in} ${formatDelay(delay)}`;
-
-    const box = $("blocks"); box.innerHTML = "";
-    prayers.forEach((p, pi) => {
-      const isCur = hasCity && pi === cur;
-      const list = tasks.filter((x) => x.block === pi)
-        .sort((a, b) => (a.at && b.at ? a.at.localeCompare(b.at) : a.at ? -1 : b.at ? 1 : a.id - b.id));
-      const sec = document.createElement("section");
-      sec.className = "rounded-2xl border bg-w-surface px-4 pb-1.5 pt-3 transition-colors " + (isCur ? "border-w-accent/50" : "border-w-border");
-      sec.innerHTML = `
-        <div class="mb-1 flex items-baseline justify-between">
-          <h2 class="text-sm font-semibold ${isCur ? "text-w-accent" : ""}">${p.name}${isCur ? '<span class="ml-2 text-[11px] font-normal text-w-muted">' + L.now + '</span>' : ""}</h2>
-          ${hasCity ? `<span class="text-xs tabular-nums text-w-muted">${fmtTime(p.time)}</span>` : ""}
+      <p class="lbl" id="l-time" data-i18n="timeOpt">Heure (optionnelle)</p>
+      <div class="grp">
+        <div class="it pick">
+          <span data-i18n="time">Heure</span>
+          <span class="m num"><span id="f-time-text"></span><span class="chev" aria-hidden="true"></span></span>
+          <input id="f-time" type="time" aria-labelledby="l-time" />
         </div>
-        <ul class="divide-y divide-w-border">${list.map(taskRow).join("")}</ul>
-        <button data-add="${pi}" class="mt-0.5 flex w-full items-center gap-3 py-2 text-left text-xs text-w-muted hover:text-w-text">
-          <span class="flex h-5 w-5 items-center justify-center" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg></span> ${L.add}
-        </button>`;
-      box.appendChild(sec);
-    });
-    $("city-banner").classList.toggle("hidden", hasCity);
-    $("done-count").textContent = tasks.filter((x) => x.done).length;
-    $("total-count").textContent = tasks.length;
-  }
+      </div>
+      <button type="button" class="link" id="f-time-clear" data-i18n="clear">Retirer l'heure</button>
 
-  function taskRow(x) {
-    const check = x.done
-      ? '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 6.5l2.2 2.2L9.5 3.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>' : "";
-    // Tâche cochée : titre barré et atténué ; l'heure n'est pas barrée, juste plus pâle, pour rester lisible.
-    const time = x.at ? `<span class="shrink-0 text-xs tabular-nums ${x.done ? "text-w-faint" : "text-w-muted"}">· ${fmtTime(x.at)}</span>` : "";
-    return `<li class="flex items-center gap-3 py-2">
-      <button data-toggle="${x.id}" role="checkbox" aria-checked="${x.done}" aria-label="${esc(x.label)}"
-        class="hit flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${x.done ? "border-w-accent bg-w-accent text-w-bg" : "border-w-border hover:border-w-accent"}">${check}</button>
-      <button data-edit="${x.id}" class="flex min-w-0 flex-1 items-baseline gap-1.5 text-left text-sm">
-        <span class="truncate transition-colors ${x.done ? "text-w-muted line-through decoration-w-faint" : ""}">${esc(x.label)}</span>${time}${meta(x)}
-      </button>
-    </li>`;
-  }
+      <p class="lbl" id="l-repeat" data-i18n="repeat">Répéter</p>
+      <div id="f-repeat" class="seg" role="group" aria-labelledby="l-repeat"></div>
+      <div id="f-days" class="days" role="group" aria-labelledby="l-repeat"></div>
+      <p id="f-days-text" class="help"></p>
 
-  // Indications discrètes : tâche répétée (icône), tâche reportée de la veille (« d'hier »)
-  function meta(x) {
-    let m = "";
-    if (x.repeat !== "none") m += `<span class="shrink-0 self-center text-w-faint" title="${x.repeat === "daily" ? L.daily : L.days}" aria-label="${L.repeated}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g vector-effect="non-scaling-stroke"><path vector-effect="non-scaling-stroke" d="M17 2l4 4-4 4"/><path vector-effect="non-scaling-stroke" d="M3 11v-1a4 4 0 0 1 4-4h14"/><path vector-effect="non-scaling-stroke" d="M7 22l-4-4 4-4"/><path vector-effect="non-scaling-stroke" d="M21 13v1a4 4 0 0 1-4 4H3"/></g></svg></span>`;
-    if (x.carried && !x.done) m += `<span class="shrink-0 text-[11px] text-w-muted">${L.yesterday}</span>`;
-    return m;
-  }
+      <button type="button" id="f-delete" class="danger" data-i18n="delete">Supprimer la tâche</button>
+    </div>
+  </form>
 
-  $("blocks").addEventListener("click", (e) => {
-    const tg = e.target.closest("[data-toggle]"), ed = e.target.closest("[data-edit]"), ad = e.target.closest("[data-add]");
-    if (tg) { const x = tasks.find((k) => k.id == tg.dataset.toggle); x.done = !x.done; render(); }
-    else if (ed) openTask(tasks.find((k) => k.id == ed.dataset.edit));
-    else if (ad) openTask(null, Number(ad.dataset.add));
-  });
+  <!-- Réglages et leurs sous-écrans -->
+  <div id="settings-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="set-title" inert>
+    <div class="grab"></div>
+    <div class="bar">
+      <button type="button" class="side" id="set-back"><span class="chev back" aria-hidden="true"></span><span data-i18n="settings">Réglages</span></button>
+      <h2 id="set-title">Réglages</h2>
+      <button type="button" class="side end strong" id="set-ok" data-close>OK</button>
+    </div>
 
-  // ---------- Feuilles (modale tâche, réglages) ----------
-  let editing = null, chosenBlock = 0, chosenRepeat = "none", chosenDays = [];
-  const setOpen = (el, v) => { el.dataset.open = String(v); $("scrim").dataset.open = String(v); };
-  function closeAll() { setOpen($("task-sheet"), false); setOpen($("settings-sheet"), false); }
+    <div class="body" data-view="main">
+      <label class="lbl" for="s-city" data-i18n="city">Ville</label>
+      <input id="s-city" class="field" type="text" value="Montréal" autocomplete="off" />
+      <button type="button" class="link" data-locate data-i18n="useLocation">Utiliser ma position</button>
+      <p class="help" data-i18n="example">Aperçu : les heures affichées sont des exemples, pas celles de ta ville.</p>
 
-  function chip(active) {
-    return `class="hit rounded-full border px-3 py-1.5 text-xs transition-colors ${active ? "border-w-accent bg-w-accent-soft text-w-accent" : "border-w-border text-w-muted hover:text-w-text"}"`;
-  }
-  function renderBlockChips() {
-    $("f-blocks").innerHTML = prayers.map((p, i) => `<button type="button" data-b="${i}" ${chip(i === chosenBlock)}>${p.name}</button>`).join("");
-  }
-  function renderRepeat() {
-    const opts = [["none", L.never], ["daily", L.daily], ["days", L.days]];
-    $("f-repeat").innerHTML = opts.map(([v, l]) => `<button type="button" data-rep="${v}" ${chip(chosenRepeat === v)}>${l}</button>`).join("");
-    const show = chosenRepeat === "days";
-    $("f-days").classList.toggle("hidden", !show); $("f-days").classList.toggle("flex", show);
-    $("f-days").innerHTML = DAYS.map((d, i) => `<button type="button" data-day="${i}" class="hit h-8 w-8 rounded-full border text-xs transition-colors ${chosenDays.includes(i) ? "border-w-accent bg-w-accent-soft text-w-accent" : "border-w-border text-w-muted"}">${d}</button>`).join("");
-  }
-  $("f-repeat").addEventListener("click", (e) => { const b = e.target.closest("[data-rep]"); if (b) { chosenRepeat = b.dataset.rep; renderRepeat(); } });
-  $("f-days").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-day]"); if (!b) return; const i = Number(b.dataset.day);
-    chosenDays = chosenDays.includes(i) ? chosenDays.filter((d) => d !== i) : [...chosenDays, i]; renderRepeat();
-  });
-  $("f-blocks").addEventListener("click", (e) => { const b = e.target.closest("[data-b]"); if (b) { chosenBlock = Number(b.dataset.b); renderBlockChips(); } });
+      <p class="lbl" data-i18n="prayerTimes">Heures de prière</p>
+      <div class="grp">
+        <button type="button" class="it" data-go="method"><span data-i18n="method">Méthode</span><span class="m"><span id="s-method"></span><span class="chev" aria-hidden="true"></span></span></button>
+        <button type="button" class="it" data-go="adjust"><span data-i18n="adjust">Ajuster les heures</span><span class="m num"><span id="s-adjust"></span><span class="chev" aria-hidden="true"></span></span></button>
+      </div>
+      <p class="help"><span id="method-auto" data-i18n="methodAuto">Choisie pour le Canada. </span><span data-i18n="methodNote">Ta mosquée fait foi : compare une fois avec ses heures.</span></p>
 
-  function openTask(task, block = 0) {
-    editing = task;
-    chosenBlock = task ? task.block : block;
-    $("task-sheet-title").textContent = task ? L.editTask : L.newTask;
-    $("f-title").value = task ? task.label : "";
-    $("f-time").value = task ? task.at : "";
-    $("f-delete").classList.toggle("hidden", !task);
-    chosenRepeat = task ? task.repeat : "none"; chosenDays = task ? [...task.days] : [];
-    $("f-delete-confirm").classList.add("hidden"); $("f-delete-confirm").classList.remove("flex");
-    renderBlockChips(); renderRepeat();
-    setOpen($("task-sheet"), true);
-    setTimeout(() => $("f-title").focus({ preventScroll: true }), 260);
-  }
-  $("task-sheet").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const label = $("f-title").value.trim(); if (!label) return;
-    const days = chosenRepeat === "days" ? chosenDays : [];
-    const repeat = chosenRepeat === "days" && !days.length ? "none" : chosenRepeat;
-    const data = { label, block: chosenBlock, at: $("f-time").value, repeat, days };
-    if (editing) Object.assign(editing, data); else tasks.push(t(data.block, data.label, data));
-    closeAll(); render();
-  });
-  $("f-time-clear").onclick = () => { $("f-time").value = ""; };
-  $("f-cancel").onclick = closeAll;
-  const removeEditing = () => { tasks = tasks.filter((k) => k !== editing); closeAll(); render(); };
-  // Tâche répétée : on demande « cette fois » ou « toute la série ». Dans l'aperçu (un seul jour), les deux la retirent d'aujourd'hui.
-  $("f-delete").onclick = () => {
-    if (editing && editing.repeat !== "none") { $("f-delete-confirm").classList.remove("hidden"); $("f-delete-confirm").classList.add("flex"); }
-    else removeEditing();
-  };
-  $("f-del-once").onclick = removeEditing;
-  $("f-del-all").onclick = removeEditing;
-  $("scrim").onclick = closeAll;
+      <p class="lbl" id="l-asr" data-i18n="asr">Heure d'Asr</p>
+      <div id="s-asr" class="seg" role="group" aria-labelledby="l-asr"></div>
 
-  function renderSettings() {
-    const rem = [[0, L.none], [10, "10 min"], [15, "15 min"], [30, "30 min"]];
-    $("s-reminder").innerHTML = rem.map(([v, l]) => `<button data-r="${v}" ${chip(settings.reminder === v)}>${l}</button>`).join("");
-    const asr = [["standard", L.standard], ["hanafi", L.hanafi]];
-    $("s-asr").innerHTML = asr.map(([v, l]) => `<button data-a="${v}" ${chip(settings.asr === v)}>${l}</button>`).join("");
-    const th = [["auto", L.auto], ["light", L.light], ["dark", L.dark]];
-    $("s-theme").innerHTML = th.map(([v, l]) => `<button data-t="${v}" ${chip(settings.theme === v)}>${l}</button>`).join("");
-  }
-  $("s-reminder").addEventListener("click", (e) => { const b = e.target.closest("[data-r]"); if (b) { settings.reminder = Number(b.dataset.r); renderSettings(); render(); } });
-  // Aperçu : la méthode et l'avis pour Asr sont mémorisés, mais les heures restent des exemples.
-  $("s-asr").addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (b) { settings.asr = b.dataset.a; renderSettings(); } });
-  $("s-method").addEventListener("change", () => { settings.method = $("s-method").value; });
-  $("s-theme").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-t]"); if (!b) return;
-    settings.theme = b.dataset.t;
-    if (settings.theme === "auto") document.documentElement.removeAttribute("data-theme");
-    else document.documentElement.dataset.theme = settings.theme;
-    renderSettings();
-  });
-  const openSettings = () => { renderSettings(); setOpen($("settings-sheet"), true); };
-  $("open-settings").onclick = openSettings;
-  $("city-banner-btn").onclick = () => { openSettings(); setTimeout(() => $("s-city").focus({ preventScroll: true }), 260); };
-  $("s-city").addEventListener("input", () => { settings.city = $("s-city").value; render(); });
-  // Aperçu : la position est simulée. Dans l'app, ce bouton déclenche la demande de permission du téléphone.
-  const useLocation = () => { settings.city = "Toronto"; $("s-city").value = "Toronto"; render(); };
-  $("city-banner-locate").onclick = useLocation;
-  $("s-locate").onclick = useLocation;
-  $("close-settings").onclick = closeAll;
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+      <p class="lbl" id="l-reminder" data-i18n="reminder">Rappel avant la prière suivante</p>
+      <div id="s-reminder" class="seg" role="group" aria-labelledby="l-reminder"></div>
 
-  // ---------- Démarrage ----------
-  $("today-label").textContent = new Date().toLocaleDateString(L.locale, { weekday: "long", day: "numeric", month: "long" });
-  $("real-time").addEventListener("change", render);
-  $("sim-time").addEventListener("input", render);
-  setInterval(render, 30000);
-  render();
-</script>
+      <p class="lbl" id="l-theme" data-i18n="theme">Apparence</p>
+      <div id="s-theme" class="seg" role="group" aria-labelledby="l-theme"></div>
+
+      <p class="help foot"><span data-i18n="saved">Tes tâches sont enregistrées sur ton téléphone. Aucun compte requis.</span><br /><span data-i18n="cities">Liste des villes : GeoNames (CC BY 4.0).</span></p>
+      <a class="link" id="s-report" href="mailto:contact@wakto.app" data-i18n="report">Signaler un problème</a>
+      <div class="links">
+        <button type="button" class="link" data-go="privacy" data-i18n="privacy">Confidentialité</button>
+        <a class="link" href="mailto:contact@wakto.app" data-i18n="contact">Nous contacter</a>
+        <button type="button" class="link" data-go="licences" data-i18n="licences">Licences</button>
+      </div>
+    </div>
+
+    <div class="body" data-view="method" hidden>
+      <div id="methods" class="grp"></div>
+      <p class="help" data-i18n="methodHelp">Choisie automatiquement pour le Canada. Si tu en choisis une autre, Wakto la garde même en voyage.</p>
+    </div>
+
+    <div class="body" data-view="adjust" hidden>
+      <p class="help first" id="adjust-help"></p>
+      <div id="adjusts" class="grp"></div>
+      <button type="button" class="link" id="adjust-reset" data-i18n="reset">Tout remettre à zéro</button>
+    </div>
+
+    <div class="body" data-view="privacy" hidden>
+      <p class="note" data-i18n="privacyNote">Dans cet aperçu, rien de ce que tu écris n'est enregistré ni envoyé. La politique de confidentialité s'ouvrira ici dans l'app.</p>
+    </div>
+
+    <div class="body" data-view="licences" hidden>
+      <p class="note" data-i18n="licencesNote">Police : Outfit (SIL Open Font License 1.1). La liste complète s'ouvrira ici dans l'app.</p>
+    </div>
+  </div>
+
+  <!-- Suppression d'une tâche répétée. Dans l'app, cette feuille est dessinée par le téléphone. -->
+  <div id="ask-scrim" class="scrim"></div>
+  <div id="ask" class="ask" role="dialog" aria-modal="true" aria-labelledby="ask-title" inert>
+    <div class="g">
+      <p id="ask-title" class="t13" data-i18n="deleteQ">Cette tâche se répète. Que veux-tu supprimer ?</p>
+      <button type="button" class="red" data-del data-i18n="thisTime">Cette fois seulement</button>
+      <button type="button" class="red" data-del data-i18n="allSeries">Toute la série</button>
+    </div>
+    <button type="button" class="c" id="ask-cancel" data-i18n="cancel">Annuler</button>
+  </div>
+</main>
+<script src="./app.js"></script>
 </body>
 </html>
