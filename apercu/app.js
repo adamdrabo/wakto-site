@@ -135,14 +135,14 @@ function blockHtml(i, cur) {
   const count = list.length ? doneText(list.filter((x) => x.done).length, list.length) : "";
   const rows = `<ul>${list.map(taskRow).join("")}</ul>`;
   const add = `<button type="button" class="add hit" data-add="${i}" data-key="a${i}">${ICON.plus}${L.add}</button>`;
+  const plus = `<button type="button" class="plus hit" data-add="${i}" data-key="a${i}" aria-label="${L.addTo} ${NAMES[i]}">${ICON.plus}</button>`;
 
   if (cur !== null && i < cur) {
-    if (!opened.has(i)) return `<button type="button" class="past num hit" data-fold="${i}" data-key="f${i}" aria-expanded="false"><span><b>${NAMES[i]}</b> · ${time}</span><span class="r">${count} ${ICON.down}</span></button>`;
-    return `<section class="card"><button type="button" class="head fold hit" data-fold="${i}" data-key="f${i}" aria-expanded="true"><b>${NAMES[i]}</b><span class="r t13 num">${time}${count ? ` · ${count}` : ""} ${ICON.up}</span></button>${list.length ? rows : `<div class="empty">${add}</div>`}</section>`;
+    if (!opened.has(i)) return `<div class="past num"><button type="button" class="fold hit" data-fold="${i}" data-key="f${i}" aria-expanded="false"><span><b>${NAMES[i]}</b> · ${time}</span><span class="r">${count} ${ICON.down}</span></button>${plus}</div>`;
+    return `<section class="card"><div class="head"><button type="button" class="fold hit" data-fold="${i}" data-key="f${i}" aria-expanded="true"><b>${NAMES[i]}</b><span class="r t13 num">${time}${count ? ` · ${count}` : ""} ${ICON.up}</span></button>${list.length ? plus : ""}</div>${list.length ? rows : `<div class="empty">${add}</div>`}</section>`;
   }
   const hero = i === cur;
-  const plus = list.length ? `<button type="button" class="plus hit" data-add="${i}" data-key="a${i}" aria-label="${L.addTo} ${NAMES[i]}">${ICON.plus}</button>` : "";
-  return `<section class="card${hero ? " hero" : ""}"><div class="head"><h2>${NAMES[i]}</h2><span class="r"><span class="m t13 num">${hero ? `${L.now} · ` : ""}${time}</span>${plus}</span></div>${list.length ? rows : `<div class="empty"><p>${L.phrases[i]}</p>${add}</div>`}</section>`;
+  return `<section class="card${hero ? " hero" : ""}"><div class="head"><h2>${NAMES[i]}</h2><span class="r"><span class="m t13 num">${hero ? `${L.now} · ` : ""}${time}</span>${list.length ? plus : ""}</span></div>${list.length ? rows : `<div class="empty"><p>${L.phrases[i]}</p>${add}</div>`}</section>`;
 }
 
 function render() {
